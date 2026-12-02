@@ -9,18 +9,20 @@ A Rust CLI and local MCP server for end-to-end testing. Describe a scenario in Y
 | WebRTC | Negotiate two browser peers and verify data channel delivery on one machine | agent-browser CLI and Chrome |
 | gRPC | Unary calls to reflection-enabled services, with assertions on response fields | grpcurl |
 
-## Quick start
-
-Install the latest GitHub Release on macOS or Linux (Intel/AMD or ARM64).
+## Install
 
 ```sh
-curl -fsSL https://github.com/mohammadhprp/e2e/releases/latest/download/install.sh \
-  -o install-e2e.sh && sh install-e2e.sh
+curl -fsSL https://raw.githubusercontent.com/mohammadhprp/e2e/main/install.sh | sh
 ```
 
-The installer verifies the release binary's SHA-256 checksum and installs it to `~/.local/bin/e2e`. Add `~/.local/bin` to your `PATH` or set `E2E_INSTALL_DIR` to choose another directory. To install a specific release, pass its tag to `sh install-e2e.sh`. Pushes to `main` publish a new release after CI passes.
+The installer detects your OS and architecture, downloads the matching binary from the latest [release](https://github.com/mohammadhprp/e2e/releases), verifies its SHA-256 checksum, and installs it to `~/.local/bin/e2e`. Releases support macOS and Linux on Intel/AMD and ARM64.
+
+Use `sh -s -- --dir <directory>` in the pipeline or set `E2E_INSTALL_DIR` to choose another directory. Set `E2E_VERSION` to install a specific release.
 
 To build from source with Rust 1.88 or later, run `cargo install --locked --path .` from this checkout.
+Pushes to `main` publish a new release after CI passes.
+
+## Quick start
 
 Start a test project:
 
