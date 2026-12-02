@@ -28,10 +28,10 @@ impl Session {
     fn perform(&self, action: &Action) -> Result<()> {
         match action {
             Action::Click { selector } => {
-                self.call(&["click", "--", selector], None)?;
+                self.call(&["click", selector], None)?;
             }
             Action::Fill { selector, value } => {
-                self.call(&["fill", "--", selector, value], None)?;
+                self.call(&["fill", selector, value], None)?;
             }
             Action::ExpectText { selector, text } => {
                 self.call(&["wait", selector], None)?;
