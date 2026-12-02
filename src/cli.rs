@@ -71,23 +71,7 @@ enum Command {
 fn execute(cli: Cli) -> Result<ExitCode> {
     match cli.command {
         Command::Init => {
-            use std::{fs, io::Write};
-            let path = std::path::Path::new("e2e.yaml");
-            anyhow::ensure!(
-                !std::path::Path::new("flow.yaml").exists(),
-                "existing Flow project"
-            );
-            let mut file = fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(path)?;
-            file.write_all(include_bytes!("../examples/http/e2e.yaml"))?;
-            fs::create_dir_all("suites")?;
-            fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open("suites/health.yaml")?
-                .write_all(include_bytes!("../examples/http/suites/health.yaml"))?;
+            project::init()?;
             println!("{}", serde_json::json!({"created":"e2e.yaml"}));
         }
         Command::List { path } => {

@@ -7,7 +7,6 @@ use crate::{
     result::{Outcome, ScenarioResult, StepResult},
 };
 use anyhow::{Result, ensure};
-use browser::browser;
 use grpc::grpc;
 use serde::Deserialize;
 use serde_json::Value;
@@ -100,7 +99,8 @@ impl Driver {
                 request,
                 expect,
             } => grpc(env, method, request, expect),
-            _ => browser(env, self),
+            Self::Browser { path, actions } => browser::frontend(env, path, actions),
+            Self::Webrtc {} => browser::webrtc(env),
         };
         let elapsed = start.elapsed().as_millis() as u64;
         let outcome = if result.is_ok() {

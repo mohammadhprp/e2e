@@ -4,11 +4,11 @@
 
 | Command | Behavior |
 | --- | --- |
-| `e2e validate <file-or-directory> [--config flow.yaml]` | Checks YAML and references without sending requests or resolving secrets. |
-| `e2e run <file-or-directory> [--config flow.yaml] [--env local]` | Runs suites in sorted path order and steps in declaration order. |
+| `e2e validate <file-or-directory> [--config e2e.yaml]` | Checks YAML and references without sending requests or resolving secrets. |
+| `e2e run <file-or-directory> [--config e2e.yaml] [--env local]` | Runs suites in sorted path order and steps in declaration order. |
 | `e2e history [--limit 10]` | Lists saved runs across environments, newest first. |
 
-Directories are searched recursively for `.yaml` and `.yml` suites. Keep `flow.yaml` outside the suite directory. `run --scenario 'Exact name'` selects matching scenarios. `--state-dir` changes the default `.flow` directory for both `run` and `history`.
+Directories are searched recursively for `.yaml` and `.yml` suites. Keep the environment manifest outside the suite directory. `run --scenario 'Exact name'` selects a unique matching scenario. `--state-dir` changes the default `.e2e` directory for both `run` and `history`.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -18,7 +18,7 @@ Directories are searched recursively for `.yaml` and `.yml` suites. Keep `flow.y
 
 ## Environments and credentials
 
-`flow.yaml` has `version: 1` and a map of `environments`. Each environment needs an HTTP(S) `base_url` without credentials, query, or fragment. `timeout_ms` defaults to 5,000 and accepts 1–300,000. Names use ASCII letters, digits, hyphens, or underscores and start with a letter or digit.
+`e2e.yaml` (or legacy `flow.yaml`) has `version: 1` and a map of `environments`. Each environment needs an HTTP(S) `base_url` without credentials, query, or fragment. `timeout_ms` defaults to 5,000 and accepts 1–300,000. Names use ASCII letters, digits, hyphens, or underscores and start with a letter or digit.
 
 Use `--env` to choose the target. Inject credentials through the shell or CI secret store and reference them as `${env.API_TOKEN}`. e2e does not read `.env` files.
 

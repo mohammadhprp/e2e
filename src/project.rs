@@ -9,6 +9,40 @@ use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
+/// Create both starter files without replacing existing user data.
+pub fn init() -> Result<()> {
+    use std::{fs, io::Write};
+    ensure!(!Path::new("flow.yaml").exists(), "existing Flow project");
+    let suite = Path::new("suites/health.yaml");
+    let manifest = Path::new("e2e.yaml");
+    ensure!(
+        !manifest.exists() && !suite.exists(),
+        "starter files already exist"
+    );
+    fs::create_dir_all("suites")?;
+    let open = |path: &Path| {
+        fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+    };
+    let mut config = open(manifest)?;
+    let result = (|| -> Result<()> {
+        config.write_all(include_bytes!("../examples/http/e2e.yaml"))?;
+        let mut sample = open(suite)?;
+        if let Err(error) = sample.write_all(include_bytes!("../examples/http/suites/health.yaml"))
+        {
+            fs::remove_file(suite)?;
+            return Err(error.into());
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        fs::remove_file(manifest)?;
+    }
+    result
+}
+
 pub fn manifest(explicit: Option<PathBuf>) -> Result<PathBuf> {
     if let Some(path) = explicit {
         return Ok(path);
