@@ -34,3 +34,71 @@ jobs:
           target/debug/e2e run examples/drivers/frontend.yaml --config examples/http/e2e.yaml --json
           target/debug/e2e run examples/drivers/webrtc.yaml --config examples/http/e2e.yaml --json
           target/debug/e2e run examples/drivers/grpc.yaml --config "$RUNNER_TEMP/grpc.yaml" --json
+
+  package:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            asset: e2e-linux-x86_64
+          - runner: ubuntu-22.04-arm
+            asset: e2e-linux-arm64
+          - runner: macos-15-intel
+            asset: e2e-macos-x86_64
+          - runner: macos-15
+            asset: e2e-macos-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify release binary
+        shell: bash
+        env:
+          ASSET: ${{ matrix.asset }}
+        run: |
+          cargo +stable build --locked --release --bin e2e
+          mkdir dist
+          cp target/release/e2e "dist/$ASSET"
+          "dist/$ASSET" --version
+          checksum=$(shasum -a 256 "dist/$ASSET")
+          printf '%s\n' "${checksum%% *}" > "dist/$ASSET.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [rust, drivers, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-*
+          path: dist/
+          merge-multiple: true
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+          tag="v$version+build.$GITHUB_RUN_NUMBER"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              printf '%s is already published.\n' "$tag"
+              exit 0
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes --draft
+          fi
+          cp install.sh dist/
+          gh release upload "$tag" dist/* --clobber
+          gh release edit "$tag" --draft=false

@@ -11,10 +11,22 @@ A Rust CLI and local MCP server for end-to-end testing. Describe a scenario in Y
 
 ## Quick start
 
-Install Rust 1.88 or later, then run from this checkout:
+Install the latest GitHub Release on macOS or Linux (Intel/AMD or ARM64). Sign in with `gh auth login` using an account with access to this private repository.
 
 ```sh
-cargo install --locked --path .
+curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
+  -H 'Accept: application/vnd.github.raw+json' \
+  https://api.github.com/repos/mohammadhprp/e2e/contents/install.sh \
+  -o install-e2e.sh && sh install-e2e.sh
+```
+
+The installer verifies the release binary's SHA-256 checksum and installs it to `~/.local/bin/e2e`. Add `~/.local/bin` to your `PATH` or set `E2E_INSTALL_DIR` to choose another directory. To install a specific release, pass its tag to `sh install-e2e.sh`. Pushes to `main` publish a new release after CI passes.
+
+To build from source with Rust 1.88 or later, run `cargo install --locked --path .` from this checkout.
+
+Start a test project:
+
+```sh
 mkdir my-tests && cd my-tests
 e2e init
 e2e list --json
