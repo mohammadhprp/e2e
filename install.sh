@@ -2,7 +2,7 @@
 set -eu
 
 install_e2e() {
-    repo=mohammadhprp/e2e
+    releases=https://github.com/mohammadhprp/e2e/releases
     bin_dir=${E2E_INSTALL_DIR:-"$HOME/.local/bin"}
 
     case "$(uname -s)/$(uname -m)" in
@@ -13,15 +13,22 @@ install_e2e() {
         *) printf 'Unsupported platform: %s\n' "$(uname -sm)" >&2; exit 1 ;;
     esac
 
-    if ! command -v gh >/dev/null 2>&1; then
-        printf 'Install GitHub CLI (gh) and sign in with access to %s.\n' "$repo" >&2
-        exit 1
-    fi
-
     tag=${1:-}
     if [ -z "$tag" ]; then
-        tag=$(gh release view --repo "$repo" --json tagName --jq .tagName)
+        release_url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$releases/latest")
+        case "$release_url" in
+            "$releases/tag/"?*) tag=${release_url#"$releases/tag/"} ;;
+            *) printf 'Could not resolve the latest e2e release.\n' >&2; exit 1 ;;
+        esac
+    else
+        case "$tag" in
+            .|..|*[!a-zA-Z0-9._+-]*)
+                printf 'Invalid release tag: %s\n' "$tag" >&2
+                exit 1
+                ;;
+        esac
     fi
+    download="$releases/download/$tag"
 
     mkdir -p "$bin_dir"
     if [ -d "$bin_dir/e2e" ]; then
@@ -32,8 +39,8 @@ install_e2e() {
     trap 'rm -rf "$tmp"' EXIT
     trap 'exit 1' HUP INT TERM
 
-    gh release download --repo "$repo" --dir "$tmp" \
-        --pattern "$asset" --pattern "$asset.sha256" -- "$tag"
+    curl -fsSL "$download/$asset" -o "$tmp/$asset"
+    curl -fsSL "$download/$asset.sha256" -o "$tmp/$asset.sha256"
 
     expected=$(cat "$tmp/$asset.sha256")
     if command -v sha256sum >/dev/null 2>&1; then

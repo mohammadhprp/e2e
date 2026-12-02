@@ -11,12 +11,10 @@ A Rust CLI and local MCP server for end-to-end testing. Describe a scenario in Y
 
 ## Quick start
 
-Install the latest GitHub Release on macOS or Linux (Intel/AMD or ARM64). Sign in with `gh auth login` using an account with access to this private repository.
+Install the latest GitHub Release on macOS or Linux (Intel/AMD or ARM64).
 
 ```sh
-curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
-  -H 'Accept: application/vnd.github.raw+json' \
-  https://api.github.com/repos/mohammadhprp/e2e/contents/install.sh \
+curl -fsSL https://github.com/mohammadhprp/e2e/releases/latest/download/install.sh \
   -o install-e2e.sh && sh install-e2e.sh
 ```
 
