@@ -1,0 +1,24 @@
+[package]
+name = "e2e"
+version = "0.1.0"
+description = "Agent-friendly end-to-end tests for HTTP, browsers, WebRTC and gRPC"
+readme = "README.md"
+edition = "2024"
+rust-version = "1.88"
+default-run = "e2e"
+license = "MIT"
+repository = "https://github.com/mohammadhprp/e2e"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"
+tiny_http = "0.12"

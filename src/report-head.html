@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario trace | e2e</title>
+<style>
+  :root {
+    color-scheme: light;
+    --sheet: #edf3fa;
+    --paper: #fff;
+    --ink: #15283e;
+    --muted: #486077;
+    --rule: #becddd;
+    --signal: #224bd7;
+    --pass: #176044;
+    --fail: #a42a43;
+    --skip: #705016;
+    --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; color: var(--ink); background: var(--sheet); font: 1rem/1.5 "Avenir Next", Avenir, system-ui, sans-serif }
+  main { width: min(100%, 68rem); margin: auto; padding: clamp(1rem, 5vw, 4rem) }
+  p, h1, h2, dl, dd { margin: 0 }
+  .masthead { border-top: .3rem solid var(--signal); padding-top: 1rem }
+  .brand { color: var(--signal); font-weight: 750 }
+  .brand span { font: 1.2em var(--mono) }
+  h1 { font-size: clamp(2.8rem, 8vw, 5.25rem); letter-spacing: -.065em; line-height: 1.05; margin: .75rem 0 .55rem }
+  h2 { font-size: 1.12rem }
+  .verdict { font-weight: 750; font-size: 1.1rem }
+  .run-meta, .facts { display: flex; gap: .75rem 1.6rem; flex-wrap: wrap }
+  .run-meta { border-bottom: 1px solid var(--rule); padding: 1rem 0 1.3rem; margin-bottom: 1.65rem }
+  dt, small, .duration, footer { color: var(--muted); font-size: .8rem }
+  dd, .duration { font-variant-numeric: tabular-nums }
+  dd { overflow-wrap: anywhere }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: .65rem }
+  .section-head p { display: flex; gap: .8rem; font-size: .86rem; font-weight: 650 }
+  details { overflow-wrap: anywhere; background: var(--paper); border: 1px solid var(--rule); border-radius: .4rem; margin-bottom: .6rem }
+  summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: .4rem 1rem; cursor: pointer; padding: .9rem 1rem; list-style: none }
+  summary::-webkit-details-marker { display: none }
+  summary:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: .4rem }
+  .scenario-title small { display: block }
+  .toggle::before { content: '+'; color: var(--signal); font: 1.1rem var(--mono) }
+  details[open] .toggle::before { content: '−' }
+  .status { font-size: .8rem; font-weight: 750; text-transform: capitalize }
+  .passed { color: var(--pass) }
+  .failed { color: var(--fail) }
+  .skipped { color: var(--skip) }
+  .trace { list-style: none; padding: 0 1rem .5rem; margin: 0 }
+  .step { display: grid; grid-template-columns: 2rem minmax(0, 1fr); position: relative; color: var(--ink) }
+  .step:not(:last-child)::before { content: ''; position: absolute; left: .7rem; top: 1.2rem; bottom: -1.2rem; border-left: 1px solid var(--rule) }
+  .ordinal { z-index: 1; align-self: start; justify-self: start; margin-top: .85rem; padding: .25rem; min-width: 1.45rem; text-align: center; background: var(--sheet); color: var(--signal); border-radius: .2rem; font: .75rem var(--mono) }
+  .step.failed .ordinal { background: #fbe5e9; color: var(--fail) }
+  .step-content { border-top: 1px solid var(--rule); padding: .75rem 0 .9rem }
+  .step-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .55rem }
+  .method { color: var(--signal); font: 700 .8rem var(--mono) }
+  .tag { font-size: .72rem; color: var(--muted); border: 1px dashed var(--rule); padding: 0 .3rem; border-radius: .2rem }
+  .step-heading .status { margin-left: auto }
+  .facts { margin-top: .5rem; gap: .3rem 1.25rem; font-size: .88rem }
+  .message { border-left: 2px solid var(--rule); padding-left: .6rem; margin-top: .45rem; font-size: .88rem; max-width: 72ch }
+  .step.failed .message { border-color: var(--fail); color: var(--fail) }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-top: 1rem }
+  footer code { overflow-wrap: anywhere }
+  @media (max-width: 31rem) {
+    summary { grid-template-columns: minmax(0, 1fr) auto auto; gap: .25rem .55rem }
+    summary .duration { grid-row: 2; grid-column: 1 }
+    summary .toggle { grid-row: 1; grid-column: 3 }
+  }
+  @media print {
+    body { background: white }
+    main { padding: 0 }
+    .step { break-inside: avoid }
+    .toggle { display: none }
+  }
+</style>
+</head>
+<body><main>

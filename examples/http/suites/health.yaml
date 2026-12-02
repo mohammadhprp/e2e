@@ -1,0 +1,8 @@
+version: 1
+name: Health
+scenarios:
+  - name: API is ready
+    steps:
+      - name: Read health
+        request: {method: GET, url: "${base_url}/health"}
+        expect: {status: 200}

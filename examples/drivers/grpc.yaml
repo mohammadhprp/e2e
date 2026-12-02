@@ -1,0 +1,9 @@
+version: 1
+name: gRPC
+scenarios:
+  - name: Check serving status
+    driver:
+      type: grpc
+      method: grpc.health.v1.Health/Check
+      request: {service: ""}
+      expect: {"$.status": SERVING}

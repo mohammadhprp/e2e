@@ -1,0 +1,8 @@
+/target/
+/.e2e/
+/artifacts/
+/.env
+
+.opencode
+
+__pycache__/

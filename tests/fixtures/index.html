@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<title>Greeting fixture</title>
+<label>Name <input id="name"></label>
+<button id="submit">Greet</button>
+<output id="result"></output>
+<script>
+document.querySelector("#submit").onclick = () => {
+  document.querySelector("#result").textContent = "Hello " + document.querySelector("#name").value;
+};
+</script>
+</html>

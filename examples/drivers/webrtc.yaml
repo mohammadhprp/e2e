@@ -1,0 +1,5 @@
+version: 1
+name: WebRTC
+scenarios:
+  - name: Deliver a data channel message
+    driver: {type: webrtc}

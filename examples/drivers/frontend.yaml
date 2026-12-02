@@ -1,0 +1,11 @@
+version: 1
+name: Frontend
+scenarios:
+  - name: Greet a visitor
+    driver:
+      type: browser
+      path: /
+      actions:
+        - {action: fill, selector: "#name", value: Ada}
+        - {action: click, selector: "#submit"}
+        - {action: expect_text, selector: "#result", text: Hello Ada}
